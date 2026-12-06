@@ -9,7 +9,7 @@
  * - --prune: 今回送るファイルの一覧にない、古いオブジェクトを削除する
  *
  * R2 に送るときは、R2 の API トークンを次の環境変数（または worker/.env）で渡す:
- *   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET（省略時 duckdb-browser-routing）
+ *   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET（省略時 hokkaido-overture-road）
  */
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -20,7 +20,7 @@ import { contentType } from '../src/files.ts';
 const ROOT = join(import.meta.dirname, '..', '..');
 const BUILD_DIR = join(ROOT, 'web', 'build');
 const DATA_DIR = join(ROOT, 'web', 'static', 'data');
-const DEFAULT_BUCKET = 'duckdb-browser-routing';
+const DEFAULT_BUCKET = 'hokkaido-overture-road';
 const CONCURRENCY = 16;
 
 interface Store {

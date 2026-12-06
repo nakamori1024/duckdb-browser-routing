@@ -9,7 +9,7 @@
 	"r2_buckets": [
 		{
 			"binding": "BUCKET",
-			"bucket_name": "duckdb-browser-routing"
+			"bucket_name": "hokkaido-overture-road"
 		}
 	],
 	"observability": {

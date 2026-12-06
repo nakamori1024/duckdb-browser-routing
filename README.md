@@ -57,7 +57,7 @@ pnpm dev
 
 最初に一度だけ、Cloudflare のアカウントで次を用意します。
 
-1. R2 を有効にし、バケット `duckdb-browser-routing` を作る
+1. R2 を有効にし、バケット `hokkaido-overture-road` を作る（別の名前にするときは `worker/wrangler.jsonc` の `bucket_name` と、`worker/.env` の `R2_BUCKET` を変える）
 2. R2 の API トークンを作る（権限は、そのバケットの「オブジェクト読み取りと書き込み」）。`worker/.env.example` を `worker/.env` にコピーして、アカウント ID・アクセスキー ID・シークレットを書く
 3. `cd worker && pnpm install && pnpm exec wrangler login` で、Worker をデプロイできるようにする
 
