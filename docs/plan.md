@@ -77,7 +77,7 @@
 - 段階2: 完了（道央・北海道全域のタイルを生成。[docs/notes/02-tiling.md](notes/02-tiling.md)）
 - 段階3: 完了（ブラウザで北海道全域を階層型に探索。[docs/notes/03-browser.md](notes/03-browser.md)）
 - 段階4: 見送り（段階3の結果、主要道路を分割しなくてよさそう。配信環境で測ってから判断する）
-- 段階5: 準備済み（Worker とアップロードのスクリプトをローカルで確認。Cloudflare での公開と計測はこれから。[docs/notes/05-deploy.md](notes/05-deploy.md)）
+- 段階5: 公開済み（https://duckdb-browser-routing.phoca1024.workers.dev 。PC での計測まで。スマートフォンでの計測はこれから。[docs/notes/05-deploy.md](notes/05-deploy.md)）
 
 ## 配信先
 
