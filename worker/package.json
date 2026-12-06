@@ -8,13 +8,14 @@
 	"packageManager": "pnpm@12.24.0",
 	"scripts": {
 		"dev": "wrangler dev",
-		"deploy": "wrangler deploy",
+		"deploy": "node --env-file-if-exists=.env node_modules/wrangler/bin/wrangler.js deploy",
 		"types": "wrangler types",
 		"upload": "node --env-file-if-exists=.env scripts/upload.ts",
 		"lint": "prettier --check .",
 		"format": "prettier --write .",
 		"check": "tsc --noEmit",
-		"test": "vitest --run"
+		"test": "vitest --run",
+		"whoami": "node --env-file-if-exists=.env node_modules/wrangler/bin/wrangler.js whoami"
 	},
 	"devDependencies": {
 		"@aws-sdk/client-s3": "^3.1179.0",
