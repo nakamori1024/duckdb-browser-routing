@@ -47,7 +47,7 @@
 	},
 	"packageManager": "pnpm@12.24.0",
 	"dependencies": {
-		"@duckdb/duckdb-wasm": "1.33.1-dev65.0",
+		"@duckdb/duckdb-wasm": "1.33.1-dev124.0",
 		"maplibre-gl": "6.20.0"
 	}
 }
