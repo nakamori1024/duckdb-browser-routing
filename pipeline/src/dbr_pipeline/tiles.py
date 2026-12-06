@@ -143,7 +143,9 @@ def _write_partitioned(
         else:
             files = [str(p) for p in parts]
             con.execute(
-                f"COPY (SELECT * FROM read_parquet({files!r}) ORDER BY id) TO '{dest}' "
+                # パスの z=/x=/y= を列として読み込まないように、hive_partitioning を切る
+                f"COPY (SELECT * FROM read_parquet({files!r}, hive_partitioning = false) "
+                f"ORDER BY id) TO '{dest}' "
                 "(FORMAT parquet, COMPRESSION zstd)"
             )
         sizes[(z, x, y)] = dest.stat().st_size

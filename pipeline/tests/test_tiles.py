@@ -132,7 +132,9 @@ def test_export_tiled_writes_major_and_detail(con, tmp_path):
     cols = [
         r[0]
         for r in con.execute(
-            f"DESCRIBE SELECT * FROM read_parquet('{out}/detail/edges/*/*/*.parquet')"
+            # union_by_name で、どれか 1 つのファイルにでも余分な列があれば検出する
+            f"DESCRIBE SELECT * FROM read_parquet('{out}/detail/edges/*/*/*.parquet', "
+            "union_by_name = true, hive_partitioning = false)"
         ).fetchall()
     ]
     assert cols == [

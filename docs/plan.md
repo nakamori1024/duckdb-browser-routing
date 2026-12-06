@@ -75,6 +75,7 @@
 
 - 段階1: 完了（札幌中心部の約 3km 四方）
 - 段階2: 完了（道央・北海道全域のタイルを生成。[docs/notes/02-tiling.md](notes/02-tiling.md)）
+- 段階3: 完了（ブラウザで北海道全域を階層型に探索。[docs/notes/03-browser.md](notes/03-browser.md)）
 
 ## 方針
 

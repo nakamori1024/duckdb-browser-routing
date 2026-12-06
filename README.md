@@ -24,8 +24,9 @@ docs/       計画と検証のメモ
 ```bash
 cd pipeline
 uv sync
-uv run dbr-pipeline build --area sapporo-3km --flat   # 1 ファイル（今の画面が使う）
-uv run dbr-pipeline build --area doo                  # 主要道路＋細かい道路のタイル
+uv run dbr-pipeline build --area hokkaido             # 北海道全域（画面が使う）
+uv run dbr-pipeline build --area doo                  # 道央だけ
+uv run dbr-pipeline build --area sapporo-3km --flat   # タイルに分けない 1 ファイル（段階1）
 ```
 
 S3 上の Overture から指定範囲の車道を取り出し、ノードとエッジの形に組み直して `web/static/data/<範囲>/` に Parquet を書き出します。範囲は `--area` の既定の名前（`sapporo-3km`、`doo`、`hokkaido`）か、`--bbox xmin,ymin,xmax,ymax` で指定します。取り出した道路は `pipeline/cache/` に保存し、2 回目以降は使い回します。
