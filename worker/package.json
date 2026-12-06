@@ -1,0 +1,27 @@
+{
+	"name": "duckdb-browser-routing-worker",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26.13.1"
+	},
+	"packageManager": "pnpm@12.24.0",
+	"scripts": {
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy",
+		"types": "wrangler types",
+		"upload": "node --env-file-if-exists=.env scripts/upload.ts",
+		"lint": "prettier --check .",
+		"format": "prettier --write .",
+		"check": "tsc --noEmit",
+		"test": "vitest --run"
+	},
+	"devDependencies": {
+		"@aws-sdk/client-s3": "^3.1179.0",
+		"@types/node": "^26.6.11",
+		"prettier": "^3.10.1",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.169.1"
+	}
+}

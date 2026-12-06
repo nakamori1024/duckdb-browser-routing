@@ -98,6 +98,7 @@ def _route_cost(con: duckdb.DuckDBPyConnection, table: str, a: int, b: int) -> f
 def evaluate(con: duckdb.DuckDBPyConnection, tiled_dir: Path, radius_m: float) -> list[Evaluation]:
     # duckrouting は別の接続でエッジのクエリを実行するので、TEMP テーブルは見えない
     manifest = json.loads((tiled_dir / "manifest.json").read_text())
+    tiled_dir = tiled_dir / manifest["root"]
     con.execute(
         f"CREATE OR REPLACE TABLE major AS "
         f"SELECT {EDGE_COLUMNS} FROM read_parquet('{tiled_dir / manifest['major']['edges']}')"

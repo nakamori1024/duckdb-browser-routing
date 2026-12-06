@@ -5,7 +5,8 @@
 
 出力（`out_dir` 以下）:
 
-- manifest.json: 範囲・タイルの一覧などのメタデータ
+- manifest.json: 範囲・タイルの一覧などのメタデータ。`root` が下のファイルの置き場所
+- {root}/ 書き出した日時（例: 20261206T080000Z）。以下はこの中
 - major/edges.parquet: 主要道路の探索用データ
 - major/coords/{z}/{x}/{y}.parquet: 主要道路の描画用の座標（ズーム `coords_zoom` の固定タイル）
 - detail/edges/{z}/{x}/{y}.parquet: 細かい道路の探索用データ（四分木で分割したタイル）
@@ -28,7 +29,7 @@ from dbr_pipeline.overture import BBox
 # 主要道路とみなす Overture の class（高速道路・国道・主要地方道クラス）
 MAJOR_CLASSES = ("motorway", "trunk", "primary", "secondary")
 
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -190,10 +191,18 @@ def export_tiled(
     release: str,
     options: TileOptions = TileOptions(),
 ) -> TileStats:
-    """edges と nodes のテーブルから、タイル分割したデータを書き出す。"""
+    """edges と nodes のテーブルから、タイル分割したデータを書き出す。
+
+    データは `out_dir/{書き出した日時}/` に書き、`out_dir/manifest.json` の `root` から指す。
+    書き出すたびにパスが変わるので、配信時にデータのファイルを長くキャッシュさせても、
+    古いタイルと新しいタイルが混ざらない。キャッシュさせないのは manifest.json だけでよい。
+    """
     if out_dir.exists():
         shutil.rmtree(out_dir)
-    out_dir.mkdir(parents=True)
+    created = datetime.now(UTC).replace(microsecond=0)
+    root = created.strftime("%Y%m%dT%H%M%SZ")
+    data_dir = out_dir / root
+    data_dir.mkdir(parents=True)
     work_dir = out_dir / "_work"
 
     _create_macros(con)
@@ -201,7 +210,7 @@ def export_tiled(
 
     # 主要道路: 探索用は 1 ファイル、座標は固定ズームのタイル
     cz = options.coords_zoom
-    major_path = out_dir / "major" / "edges.parquet"
+    major_path = data_dir / "major" / "edges.parquet"
     major_path.parent.mkdir(parents=True)
     con.execute(
         f"""COPY (
@@ -215,7 +224,7 @@ def export_tiled(
         f"""SELECT {cz} AS z, tile_x(mx, {cz}) AS x, tile_y(my, {cz}) AS y, id,
                    {_coords_sql("tile_edges")} AS coords
             FROM tile_edges WHERE is_major ORDER BY id""",
-        out_dir / "major" / "coords",
+        data_dir / "major" / "coords",
         work_dir,
     )
 
@@ -226,18 +235,18 @@ def export_tiled(
         """SELECT d.z, d.x, d.y, e.id, e.source, e.target, e.cost, e.reverse_cost, e.class,
                   e.x1, e.y1, e.x2, e.y2
            FROM tile_edges e JOIN detail_tiles d ON d.id = e.id ORDER BY e.id""",
-        out_dir / "detail" / "edges",
+        data_dir / "detail" / "edges",
         work_dir,
     )
     detail_coords = _write_partitioned(
         con,
         f"""SELECT d.z, d.x, d.y, e.id, {_coords_sql("e")} AS coords
            FROM tile_edges e JOIN detail_tiles d ON d.id = e.id ORDER BY e.id""",
-        out_dir / "detail" / "coords",
+        data_dir / "detail" / "coords",
         work_dir,
     )
 
-    _verify_counts(con, out_dir)
+    _verify_counts(con, data_dir)
 
     counts = {
         (z, x, y): n
@@ -252,7 +261,9 @@ def export_tiled(
         "area": area,
         "bbox": [bbox.xmin, bbox.ymin, bbox.xmax, bbox.ymax],
         "release": release,
-        "created": datetime.now(UTC).isoformat(timespec="seconds"),
+        "created": created.isoformat(),
+        # タイルのパスはすべて root からの相対パス
+        "root": root,
         "options": asdict(options),
         "major": {
             "edges": "major/edges.parquet",

@@ -15,6 +15,8 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	// MapLibre のワーカーは ES モジュールとして読み込まれる
+	worker: { format: 'es' },
 	optimizeDeps: {
 		// MapLibre 6 と DuckDB-WASM は自前のワーカーを相対パスで読み込むので、事前バンドルしない
 		exclude: ['maplibre-gl', '@duckdb/duckdb-wasm']

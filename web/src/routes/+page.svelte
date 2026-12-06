@@ -1,5 +1,8 @@
 <script lang="ts">
 	import * as maplibregl from 'maplibre-gl';
+	// MapLibre 6 は自分のワーカーを相対パスで読み込むが、本番ビルドでバンドルされると
+	// パスがずれて読み込めなくなる。Vite にワーカーとしてビルドさせ、その URL を渡す
+	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
@@ -37,6 +40,7 @@
 		s.files === 0 ? '追加なし' : `${s.files} ファイル、${kb(s.bytes)}、${ms(s.elapsed)}`;
 
 	onMount(() => {
+		maplibregl.setWorkerUrl(maplibreWorkerUrl);
 		map = new maplibregl.Map({
 			container,
 			style: MAP_STYLE,

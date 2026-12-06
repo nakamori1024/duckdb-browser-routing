@@ -12,22 +12,27 @@ export type TileEntry = [
 
 /** パイプラインが書き出す manifest.json */
 export interface Manifest {
-	version: 1;
+	version: 2;
 	area: string;
 	bbox: [xmin: number, ymin: number, xmax: number, ymax: number];
 	release: string;
 	created: string;
+	/** タイルのファイルの置き場所（manifest.json からの相対パス）。書き出すたびに変わる */
+	root: string;
 	major: { edges: string; edgeCount: number; bytes: number; coordsZoom: number };
 	detail: TileEntry[];
 }
 
 export function parseManifest(value: unknown): Manifest {
 	const manifest = value as Partial<Manifest> | null;
-	if (manifest?.version !== 1) {
+	if (manifest?.version !== 2) {
 		throw new Error(`manifest.json の version に対応していません: ${String(manifest?.version)}`);
 	}
 	if (!manifest.major || !Array.isArray(manifest.detail)) {
 		throw new Error('manifest.json に major または detail がありません');
+	}
+	if (typeof manifest.root !== 'string' || !/^[0-9A-Za-z]+$/.test(manifest.root)) {
+		throw new Error(`manifest.json の root が不正です: ${String(manifest.root)}`);
 	}
 	return manifest as Manifest;
 }

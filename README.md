@@ -9,6 +9,7 @@
 ```
 pipeline/   Overture から経路探索用の Parquet を作る（Python + DuckDB）
 web/        ブラウザで経路を探索して地図に表示する（SvelteKit + DuckDB-WASM + MapLibre）
+worker/     公開用。R2 に置いたサイトと道路データを返す Cloudflare Worker と、アップロードのスクリプト
 docs/       計画と検証のメモ
 ```
 
@@ -49,6 +50,29 @@ pnpm dev
 ```
 
 地図上で出発地と目的地を順にクリックすると、最短経路が表示されます。
+
+### 3. 公開する（Cloudflare Workers + R2）
+
+サイト（DuckDB-WASM の wasm を含む）と道路データを R2 のバケットに置き、`workers.dev` のアドレスで動かす Worker が R2 のファイルを返します。独自ドメインは要りません。構成の理由は [docs/plan.md](docs/plan.md) の「配信先」を参照してください。
+
+最初に一度だけ、Cloudflare のアカウントで次を用意します。
+
+1. R2 を有効にし、バケット `duckdb-browser-routing` を作る
+2. R2 の API トークンを作る（権限は、そのバケットの「オブジェクト読み取りと書き込み」）。`worker/.env.example` を `worker/.env` にコピーして、アカウント ID・アクセスキー ID・シークレットを書く
+3. `cd worker && pnpm install && pnpm exec wrangler login` で、Worker をデプロイできるようにする
+
+公開する手順は次のとおりです。
+
+```bash
+cd web && pnpm build              # サイトをビルドする（web/build/）
+cd ../worker
+pnpm upload --prune               # サイトと道路データを R2 に送り、古いファイルを消す
+pnpm run deploy                   # Worker をデプロイする（初回と、Worker を変えたときだけ）
+```
+
+`pnpm upload` は、中身が変わったファイルだけを送ります。`--area` で送る範囲（既定は `hokkaido`）、`--dry-run` で送らずに件数だけを確かめられます。
+
+ローカルで確かめるときは、`pnpm upload --local` で wrangler のローカルの R2 に送ってから `pnpm dev` を実行します（認証情報は要りません）。
 
 ## バージョンについて
 

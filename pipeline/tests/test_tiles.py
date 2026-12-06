@@ -107,8 +107,8 @@ def test_export_tiled_writes_major_and_detail(con, tmp_path):
         options=options,
     )
 
-    out = tmp_path / "out"
-    manifest = json.loads((out / "manifest.json").read_text())
+    manifest = json.loads((tmp_path / "out" / "manifest.json").read_text())
+    out = tmp_path / "out" / manifest["root"]
     assert manifest["major"]["edgeCount"] == stats.major_edges == 12
     assert len(manifest["detail"]) == stats.detail_tiles > 1
 

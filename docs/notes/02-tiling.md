@@ -11,6 +11,7 @@
 ```
 data/<範囲>/tiled/
   manifest.json                       範囲・設定・細かい道路のタイル一覧
+  {root}/                             以下のファイルの置き場所（段階5で追加。書き出した日時）
   major/edges.parquet                 主要道路の探索用データ（1 ファイル）
   major/coords/{z}/{x}/{y}.parquet    主要道路の描画用の座標（ズーム 10 の固定タイル）
   detail/edges/{z}/{x}/{y}.parquet    細かい道路の探索用データ（四分木のタイル）

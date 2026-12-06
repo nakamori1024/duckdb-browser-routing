@@ -207,7 +207,7 @@ export class Router {
 		const { db, conn } = this.duck;
 		const buffers = await Promise.all(
 			paths.map(async (path) => {
-				const response = await fetch(resolve(this.baseUrl, path));
+				const response = await fetch(resolve(this.baseUrl, `${this.manifest.root}/${path}`));
 				if (!response.ok) throw new Error(`${path} を取得できません: ${response.status}`);
 				return new Uint8Array(await response.arrayBuffer());
 			})

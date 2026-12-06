@@ -43,7 +43,13 @@ describe('tilesAround', () => {
 
 describe('parseManifest', () => {
 	it('対応していない version はエラーにする', () => {
-		expect(() => parseManifest({ version: 2 })).toThrow();
+		expect(() => parseManifest({ version: 1 })).toThrow();
 		expect(() => parseManifest(null)).toThrow();
+	});
+
+	it('root にパスを辿る文字が入っていたらエラーにする', () => {
+		const base = { version: 2, major: {}, detail: [] };
+		expect(parseManifest({ ...base, root: '20261206T080000Z' }).root).toBe('20261206T080000Z');
+		expect(() => parseManifest({ ...base, root: '../x' })).toThrow();
 	});
 });
