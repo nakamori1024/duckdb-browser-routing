@@ -71,6 +71,11 @@
 
 各段階の計測結果は記事の素材になるので、`docs/notes/` に残す。
 
+## 進捗
+
+- 段階1: 完了（札幌中心部の約 3km 四方）
+- 段階2: 完了（道央・北海道全域のタイルを生成。[docs/notes/02-tiling.md](notes/02-tiling.md)）
+
 ## 方針
 
 - Overture Maps の公開データだけを使う。データの出典表記（Overture Maps Foundation、各ソースのライセンス）を README と地図に入れる

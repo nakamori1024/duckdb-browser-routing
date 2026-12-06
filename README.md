@@ -24,10 +24,20 @@ docs/       計画と検証のメモ
 ```bash
 cd pipeline
 uv sync
-uv run dbr-pipeline build --area sapporo-3km
+uv run dbr-pipeline build --area sapporo-3km --flat   # 1 ファイル（今の画面が使う）
+uv run dbr-pipeline build --area doo                  # 主要道路＋細かい道路のタイル
 ```
 
-S3 上の Overture から指定範囲の車道を取り出し、ノードとエッジの形に組み直して `web/static/data/<範囲>/` に Parquet を書き出します。範囲は `--area` の既定の名前（`sapporo-3km`、`doo`、`hokkaido`）か、`--bbox xmin,ymin,xmax,ymax` で指定します。
+S3 上の Overture から指定範囲の車道を取り出し、ノードとエッジの形に組み直して `web/static/data/<範囲>/` に Parquet を書き出します。範囲は `--area` の既定の名前（`sapporo-3km`、`doo`、`hokkaido`）か、`--bbox xmin,ymin,xmax,ymax` で指定します。取り出した道路は `pipeline/cache/` に保存し、2 回目以降は使い回します。
+
+- `--flat`: 1 つのファイルに書き出します（`<範囲>/flat/`）
+- 既定: 主要道路と、細かい道路を四分木で分けたタイルに書き出します（`<範囲>/tiled/`）。構成は [docs/notes/02-tiling.md](docs/notes/02-tiling.md) を参照してください
+
+タイル方式で階層型の探索をしたときの精度と読み込み量は、次のコマンドで確かめられます。
+
+```bash
+uv run dbr-pipeline evaluate --area doo --radius 1000
+```
 
 ### 2. ブラウザで開く
 

@@ -61,7 +61,7 @@
 			const duck = await initDuckDB((step, elapsed) => log(`${step}: ${ms(elapsed)}`));
 			const r = new Router(duck);
 			const t = performance.now();
-			const { edges, nodes } = await r.load(`data/${AREA}`);
+			const { edges, nodes } = await r.load(`data/${AREA}/flat`);
 			log(
 				`道路データの読み込み: ${ms(performance.now() - t)}（エッジ ${edges.toLocaleString()} 本、ノード ${nodes.toLocaleString()} 個）`
 			);

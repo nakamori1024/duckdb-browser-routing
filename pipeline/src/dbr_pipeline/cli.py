@@ -1,13 +1,15 @@
 """データ準備のコマンド。
 
-例: uv run dbr-pipeline build --area sapporo-3km
+例:
+    uv run dbr-pipeline build --area doo                 # タイル分割 → data/doo/tiled
+    uv run dbr-pipeline build --area sapporo-3km --flat  # 1 ファイル → data/sapporo-3km/flat
 """
 
 import argparse
 import time
 from pathlib import Path
 
-from dbr_pipeline import graph
+from dbr_pipeline import evaluate, graph, tiles
 from dbr_pipeline.db import connect
 from dbr_pipeline.overture import DEFAULT_RELEASE, BBox, extract_segments
 
@@ -26,7 +28,9 @@ CACHE_DIR = ROOT / "pipeline" / "cache"
 OUT_DIR = ROOT / "web" / "static" / "data"
 
 
-def build(area: str, bbox: BBox, release: str, refresh: bool) -> None:
+def build(
+    area: str, bbox: BBox, release: str, refresh: bool, flat: bool, options: tiles.TileOptions
+) -> None:
     con = connect()
     started = time.perf_counter()
 
@@ -47,10 +51,28 @@ def build(area: str, bbox: BBox, release: str, refresh: bool) -> None:
     removed, n_components = graph.keep_largest_component(con)
     print(f"連結成分 {n_components:,} 個のうち最大のものだけ残し、エッジ {removed:,} 本を削除")
 
-    sizes = graph.export(con, OUT_DIR / area)
-    for name, size in sizes.items():
-        print(f"  {name}: {size / 1024 / 1024:.2f} MB")
-    print(f"完了（{time.perf_counter() - started:.1f} 秒）→ {OUT_DIR / area}")
+    if flat:
+        out_dir = OUT_DIR / area / "flat"
+        sizes = graph.export(con, out_dir)
+        for name, size in sizes.items():
+            print(f"  {name}: {mb(size)}")
+    else:
+        out_dir = OUT_DIR / area / "tiled"
+        st = tiles.export_tiled(
+            con, out_dir, area=area, bbox=bbox, release=release, options=options
+        )
+        print(f"  主要道路: エッジ {st.major_edges:,} 本、{mb(st.major_bytes)}")
+        print(f"    座標: タイル {st.major_coords_tiles:,} 枚、{mb(st.major_coords_bytes)}")
+        print(
+            f"  細かい道路: エッジ {st.detail_edges:,} 本、タイル {st.detail_tiles:,} 枚、"
+            f"{mb(st.detail_bytes)}（最大のタイル {st.max_tile_bytes / 1024:.0f} KB）"
+        )
+        print(f"    座標: {mb(st.detail_coords_bytes)}")
+    print(f"完了（{time.perf_counter() - started:.1f} 秒）→ {out_dir}")
+
+
+def mb(size: int) -> str:
+    return f"{size / 1024 / 1024:.2f} MB"
 
 
 def main() -> None:
@@ -64,13 +86,30 @@ def main() -> None:
     )
     p_build.add_argument("--release", default=DEFAULT_RELEASE, help="Overture のリリース")
     p_build.add_argument("--refresh", action="store_true", help="segment を取得し直す")
+    p_build.add_argument("--flat", action="store_true", help="タイルに分けず 1 ファイルで書き出す")
+    default = tiles.TileOptions()
+    p_build.add_argument("--min-zoom", type=int, default=default.min_zoom)
+    p_build.add_argument("--max-zoom", type=int, default=default.max_zoom)
+    p_build.add_argument(
+        "--max-edges", type=int, default=default.max_edges, help="1 タイルのエッジ数の上限"
+    )
+
+    p_eval = sub.add_parser("evaluate", help="タイル方式の精度と読み込み量を確かめる")
+    p_eval.add_argument("--area", required=True)
+    p_eval.add_argument("--radius", type=float, default=2000, help="周辺タイルの半径（m）")
 
     args = parser.parse_args()
+    if args.command == "evaluate":
+        results = evaluate.evaluate(connect(), OUT_DIR / args.area / "tiled", args.radius)
+        evaluate.print_table(results)
     if args.command == "build":
         bbox_text = args.bbox or AREAS.get(args.area)
         if bbox_text is None:
             parser.error(f"--area {args.area} は既定の範囲にないので --bbox を指定する")
-        build(args.area, BBox.parse(bbox_text), args.release, args.refresh)
+        options = tiles.TileOptions(
+            min_zoom=args.min_zoom, max_zoom=args.max_zoom, max_edges=args.max_edges
+        )
+        build(args.area, BBox.parse(bbox_text), args.release, args.refresh, args.flat, options)
 
 
 if __name__ == "__main__":
