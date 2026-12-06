@@ -59,6 +59,10 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           working-directory: pipeline
+          # duckdb 1.5.6 には Linux の Python 3.15 用のビルド済みパッケージがなく、
+          # ソースからのビルドに 14 分ほどかかるので、ビルドした結果をキャッシュする
+          enable-cache: true
+          prune-cache: false
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .
