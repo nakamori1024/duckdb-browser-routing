@@ -83,3 +83,7 @@ pnpm run deploy                   # Worker をデプロイする（初回と、W
 道路データ: © [Overture Maps Foundation](https://overturemaps.org)。Overture の transportation テーマは OpenStreetMap などを元にしており、[ODbL](https://opendatacommons.org/licenses/odbl/) で提供されています（© OpenStreetMap contributors）。
 
 背景地図: [OpenFreeMap](https://openfreemap.org)（© OpenMapTiles、© OpenStreetMap contributors）。`web/.env` の `VITE_MAP_STYLE` で別のスタイルに変えられます。
+
+## ライセンス
+
+コードは [MIT License](LICENSE) です。道路データ・背景地図には、上の「データの出典」のライセンスが適用されます。
