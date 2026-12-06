@@ -1,0 +1,36 @@
+[project]
+name = "duckdb-browser-routing-pipeline"
+version = "0.1.0"
+description = "Overture Maps の道路データを、ブラウザでの経路探索用の Parquet に変換する"
+requires-python = ">=3.15.2"
+dependencies = [
+    # ブラウザ側の DuckDB-WASM（中身は DuckDB 1.5.6）と揃える
+    "duckdb==1.5.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+required-version = ">=0.13.5"
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[project.scripts]
+dbr-pipeline = "dbr_pipeline.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "dbr_pipeline"
