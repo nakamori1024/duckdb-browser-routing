@@ -5,7 +5,7 @@ description = "Overture Maps の道路データを、ブラウザでの経路探
 requires-python = ">=3.15.2"
 dependencies = [
     # ブラウザ側の DuckDB-WASM（中身は DuckDB 1.5.6）と揃える
-    "duckdb==1.5.6",
+    "duckdb==2.0.1",
 ]
 
 [dependency-groups]
