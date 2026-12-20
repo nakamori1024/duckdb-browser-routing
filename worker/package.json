@@ -19,7 +19,7 @@
 	},
 	"devDependencies": {
 		"@aws-sdk/client-s3": "^3.1179.0",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"prettier": "^3.10.1",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2",
