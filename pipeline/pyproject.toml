@@ -29,7 +29,7 @@ select = ["E", "F", "I", "UP", "B"]
 dbr-pipeline = "dbr_pipeline.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.9,<0.14"]
+requires = ["uv_build>=0.9,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
